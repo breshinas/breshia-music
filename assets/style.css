@@ -746,3 +746,24 @@ body.stats-page section{padding:0;border-top:0}
 .live-line{font-variant-numeric:tabular-nums}
 .live-line b{color:var(--ink);font-weight:600}
 @media (max-width:430px){ .online{margin-left:8px;padding:3px 8px;font-size:10.5px} }
+
+/* ---------- автообновление: плашка «Вышло обновление» (assets/update.js) ---------- */
+.bu-toast{position:fixed;left:50%;bottom:calc(var(--bar-h) + 14px);transform:translate(-50%,10px);
+  z-index:52;display:flex;align-items:center;gap:14px;max-width:calc(100vw - 32px);
+  padding:10px 10px 10px 16px;border-radius:999px;background:rgba(21,21,23,.94);
+  border:1px solid var(--line-2);box-shadow:0 10px 34px rgba(0,0,0,.55);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  font-size:13px;line-height:1.2;color:var(--ink);white-space:nowrap;
+  opacity:0;pointer-events:none;transition:opacity .22s ease,transform .22s ease}
+.bu-toast[hidden]{display:none}
+.bu-toast.bu-on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+.bu-txt{color:var(--muted)}
+.bu-btn{flex:0 0 auto;padding:8px 14px;border-radius:999px;border:0;cursor:pointer;
+  background:var(--accent);color:var(--accent-ink);font:600 12px/1 var(--sans);letter-spacing:.02em}
+.bu-btn:hover{background:#D6FA63}
+.bu-btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media (max-width:430px){
+  .bu-toast{left:12px;right:12px;transform:translate(0,10px);max-width:none;
+    justify-content:space-between;font-size:12.5px;padding:8px 8px 8px 14px}
+  .bu-toast.bu-on{transform:translate(0,0)}
+}
