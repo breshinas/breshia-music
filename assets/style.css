@@ -767,3 +767,68 @@ body.stats-page section{padding:0;border-top:0}
     justify-content:space-between;font-size:12.5px;padding:8px 8px 8px 14px}
   .bu-toast.bu-on{transform:translate(0,0)}
 }
+
+/* ---------- фиксированная шапка с поиском (assets/search.js) ----------
+   Свёрнуто — лупа; клик — поле раскрывается поверх шапки. Высота шапки одна и та же
+   в обоих состояниях, поэтому контент не дёргается: body получает padding-top. */
+:root{--topbar-h:64px}
+body.has-topbar{padding-top:var(--topbar-h)}
+body.has-topbar section{scroll-margin-top:calc(var(--topbar-h) + 14px)}
+.topbar{position:fixed;top:0;left:0;right:0;z-index:80;height:var(--topbar-h);
+  background:rgba(11,11,13,.92);
+  -webkit-backdrop-filter:blur(20px) saturate(1.25);backdrop-filter:blur(20px) saturate(1.25);
+  border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1120px;height:100%;margin:0 auto;padding:0 var(--pad);display:flex;align-items:center;gap:18px}
+.topbar-logo{font-family:var(--serif);font-size:25px;font-weight:700;line-height:1;letter-spacing:-.01em;
+  text-decoration:none;color:var(--ink);white-space:nowrap}
+.topbar-logo em{font-style:italic;font-weight:500;color:var(--accent)}
+.search-btn{margin-left:auto;width:42px;height:42px;display:grid;place-items:center;border-radius:11px;
+  background:var(--surface);border:1px solid var(--line-2);color:var(--muted);cursor:pointer;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.search-btn:hover{color:var(--accent);border-color:var(--accent-2)}
+.search-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.search{display:none;position:relative;min-width:0}
+.search-field{display:flex;align-items:center;gap:10px;height:40px;padding:0 10px 0 14px;
+  background:var(--surface);border:1px solid var(--line-2);border-radius:10px}
+.search-field>svg{flex:0 0 auto;color:var(--muted)}
+.search-field input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--ink);font:inherit;font-size:15px}
+.search-field input::placeholder{color:var(--faint)}
+.search-field input::-webkit-search-cancel-button{display:none}
+.search-field:focus-within{border-color:var(--accent-2)}
+.search-x{flex:0 0 auto;width:26px;height:26px;display:grid;place-items:center;border:0;border-radius:7px;
+  background:none;color:var(--faint);cursor:pointer;font-size:13px;line-height:1}
+.search-x:hover,.search-x:focus-visible{color:var(--accent);outline:none}
+.search-panel{position:absolute;top:calc(100% + 10px);left:0;right:0;background:var(--surface);
+  border:1px solid var(--line-2);border-radius:14px;box-shadow:0 34px 70px rgba(0,0,0,.62);overflow:hidden}
+.search-panel[hidden]{display:none}
+.search-list{list-style:none;margin:0;padding:4px}
+.search-item{display:flex;align-items:center;gap:14px;padding:8px 10px;border-radius:10px;cursor:pointer}
+.search-item.is-active,.search-item:hover{background:rgba(255,255,255,.06)}
+.search-item img{width:44px;height:44px;border-radius:6px;object-fit:cover;flex:0 0 auto;background:#0B0B0D}
+.search-txt{display:flex;flex-direction:column;min-width:0;gap:2px}
+.search-title{font-size:14.5px;font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.search-title mark{background:none;color:var(--accent);font-weight:700}
+.search-sub{font-size:11.5px;color:var(--muted);letter-spacing:.06em;font-variant-numeric:tabular-nums;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.search-dur{margin-left:auto;font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums;flex:0 0 auto}
+.search-badge{margin-left:auto;flex:0 0 auto;font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--muted);border:1px solid var(--line-2);border-radius:999px;padding:2px 7px}
+.search-foot{display:flex;justify-content:space-between;gap:12px;padding:9px 14px;border-top:1px solid var(--line);
+  font-size:12px;color:var(--muted);letter-spacing:.02em}
+.search-foot[hidden]{display:none}
+.search-empty{list-style:none;padding:18px 14px;font-size:13.5px;color:var(--muted)}
+.topbar-pad{display:none}
+.topbar.is-open .topbar-in{display:grid;grid-template-columns:1fr minmax(0,520px) 1fr;gap:18px}
+.topbar.is-open .topbar-logo{grid-column:1}
+.topbar.is-open .search{display:block;grid-column:2}
+.topbar.is-open .search-btn{display:none}
+.topbar.is-open .topbar-pad{display:block}
+@media (max-width:700px){
+  :root{--topbar-h:58px}
+  .topbar-logo{font-size:22px}
+  .search-btn{width:40px;height:40px}
+  .topbar.is-open .topbar-in{grid-template-columns:1fr;padding:0 20px}
+  .topbar.is-open .topbar-logo,.topbar.is-open .topbar-pad{display:none}
+  .search-field{height:38px}
+  .search-panel{left:-20px;right:-20px;border-radius:0 0 14px 14px;top:calc(100% + 10px)}
+}
