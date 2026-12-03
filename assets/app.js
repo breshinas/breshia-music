@@ -44,6 +44,7 @@
      another timezone still sees the intended release date, not a shifted one. */
   function releaseLabel(t) {
     if (!t || !t.releaseAt) return "";
+    if (t.releaseLabel) return String(t.releaseLabel);
     var mm = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(t.releaseAt));
     if (mm) return parseInt(mm[3], 10) + " " + MONTHS[parseInt(mm[2], 10) - 1];
     var m = releaseMs(t); if (m == null) return "";
@@ -90,8 +91,16 @@
       if (NEW[hookScan].slug === HOOK.track && isDatedTeaser(NEW[hookScan])) { hookIdx = hookScan; break; }
     }
   }
-  function hasHook() { return hookIdx >= 0 && !!(HOOK && HOOK.audio) && !!hookEl; }
-  function isHookTrack(t) { return !!t && hookIdx >= 0 && NEW[hookIdx] === t; }
+  /* Хук живёт до времени релиза: иначе открытая с вечера вкладка навсегда остаётся на тизере,
+     хотя полный файл уже доступен (без перезагрузки страница не узнает о премьере). */
+  function hookExpired() {
+    var u = HOOK && (HOOK.until || HOOK.releaseAt);
+    if (!u) return false;
+    var m = new Date(u).getTime();
+    return isFinite(m) && m <= Date.now();
+  }
+  function hasHook() { return hookIdx >= 0 && !hookExpired() && !!(HOOK && HOOK.audio) && !!hookEl; }
+  function isHookTrack(t) { return !!t && hookIdx >= 0 && hasHook() && NEW[hookIdx] === t; }
   function hookPeaks() { return (HOOK && HOOK.peaks) || (hookIdx >= 0 ? NEW[hookIdx].peaks : null); }
   function hookDuration() {
     var d = hookEl && hookEl.duration;
@@ -449,8 +458,11 @@
       e.stopPropagation();
       toggleFav(this.getAttribute("data-fav"));
     });
-    /* delegate on the card so a click anywhere (card or overlay button) plays */
-    rec.art.addEventListener("click", function () { onCardClick(rec.i); });
+    /* delegate on the card so a click anywhere (card or overlay button) plays.
+       Именно свойство, а не addEventListener: upgradeCard() зовёт wireCard ПОВТОРНО на том же
+       узле (анонс → полный трек), и вторая подписка давала «play + pause» на один клик —
+       трек не стартовал (поймано verify_unlock.py). */
+    rec.art.onclick = function () { onCardClick(rec.i); };
     wireCardSeek(rec);
   }
 
@@ -1208,6 +1220,7 @@
     };
     var open = function () {
       heroCd.hidden = true;
+      heroPlay.classList.remove("hookon");
       heroPlay.disabled = false; heroPlay.classList.remove("is-soon");
       heroPlay.setAttribute("aria-disabled", "false");
       heroPlay.setAttribute("aria-label", "Слушать: " + t.title);
@@ -1241,7 +1254,7 @@
 
   function upgradeCard(rec) {
     var t = NEW[rec.i];
-    rec.art.classList.remove("is-teaser", "is-past", "is-nudge");
+    rec.art.classList.remove("is-teaser", "is-hook", "is-past", "is-nudge");
     rec.art.innerHTML = playableInner(t);
     wireCard(rec);
   }
@@ -1261,7 +1274,7 @@
         rec.btn.setAttribute("aria-disabled", "true");
         rec.btn.setAttribute("aria-label", "Анонс: " + t.title + ". Премьера " + releaseLabel(t) + ". Воспроизведение пока недоступно");
       } else if (isPlayable(t)) {
-        if (rec.art.classList.contains("is-teaser")) upgradeCard(rec);
+        if (rec.art.classList.contains("is-teaser") || rec.art.classList.contains("is-hook")) upgradeCard(rec);
       } else {
         rec.art.classList.add("is-teaser", "is-past");
         if (badge) badge.textContent = "премьера состоялась";
@@ -1272,6 +1285,8 @@
   }
 
   function updateTeaserUI() {
+    /* премьера наступила, пока вкладка открыта: тизер больше не нужен, его надо заглушить */
+    if (hookIdx >= 0 && hookExpired() && (hookSel || hookPlaying || (hookEl && !hookEl.paused))) hookStop();
     recomputePlayable();
     renderHeroTeaser();
     renderCardTeasers();
