@@ -542,7 +542,7 @@ window.BRESHIA = {
    "streaming": [],
    "release": "Ненормальная",
    "notes": "теги: artist=Breshia, album=2026, BPM 130; обложка — 'Ненормальная.jpg', она же APIC в мастере (sha256 совпал); трейлер 2:15–2:42 (downloads/hooks/nenormalnaya-hook.mp3)",
-   "releaseAt": "2026-12-14T22:00:00+03:00"
+   "releaseAt": "2026-12-15T22:00:00+03:00"
   },
   {
    "slug": "ya-ne-govoryu",
@@ -52411,8 +52411,8 @@ window.BRESHIA = {
   "title": "Ненормальная",
   "track": "nenormalnaya",
   "note": "трейлер — фрагмент 2:15–2:42 (играет у анонса, пока трек не вышел)",
-  "until": "2026-12-14T22:00:00+03:00",
-  "releaseAt": "2026-12-14T22:00:00+03:00",
+  "until": "2026-12-15T22:00:00+03:00",
+  "releaseAt": "2026-12-15T22:00:00+03:00",
   "duration": 27.0,
   "durationText": "0:27",
   "peaks": [
